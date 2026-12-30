@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STP CHAT</title>
+  <style>
+    /* ESCALA BASE 10PX (1rem = 10px) */
+    html {
+      font-size: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      color: #1c1e21;
+      font-size: 1.5rem;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* CONTAINER MOBILE */
+    .app-container {
+      width: 100%;
+      max-width: 48rem;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      box-shadow: 0 0 1.5rem rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    /* TELA DE LOGIN / CADASTRO */
+    #auth-screen {
+      background-color: #007A33;
+      color: #ffffff;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.4rem;
+      text-align: center;
+    }
+
+    #auth-screen h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: 0.1rem;
+    }
+
+    #auth-screen .subtitle {
+      color: #FFCE00;
+      font-size: 1.6rem;
+      margin-top: 0.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      border-radius: 1.2rem;
+      border: none;
+      font-size: 1.5rem;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 1.4rem;
+      background-color: #FFCE00;
+      color: #000000;
+      font-weight: bold;
+      font-size: 1.6rem;
+      border: none;
+      border-radius: 1.2rem;
+      cursor: pointer;
+      margin-top: 0.8rem;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.4rem;
+      margin-top: 1.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* CABEÇALHO DO APP */
+    .header {
+      background-color: #007A33;
+      color: #ffffff;
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h2 {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .btn-logout {
+      background: none;
+      border: 0.1rem solid #FFCE00;
+      color: #FFCE00;
+      padding: 0.5rem 1rem;
+      border-radius: 0.8rem;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    /* ÁREA DE CONTEÚDO */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      background-color: #f0f2f5;
+    }
+
+    /* CAIXA DE PUBLICAÇÃO */
+    .post-box {
+      background-color: #ffffff;
+      padding: 1.2rem;
+      display: flex;
+      gap: 1rem;
+      border-bottom: 0.1rem solid #ddd;
+    }
+
+    .post-box input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      border-radius: 2.5rem;
+      border: 0.1rem solid #ccc;
+      font-size: 1.4rem;
+      outline: none;
+    }
+
+    .btn-send {
+      background-color: #007A33;
+      color: #FFCE00;
+      border: none;
+      width: 4.2rem;
+      height: 4.2rem;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CARDS DE POSTS */
+    .post-card {
+      background-color: #ffffff;
+      margin: 1rem;
+      padding: 1.4rem;
+      border-radius: 1.2rem;
+      box-shadow: 0 0.1rem 0.3rem rgba(0,0,0,0.1);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .avatar {
+      width: 3.6rem;
+      height: 3.6rem;
+      border-radius: 50%;
+      background-color: #007A33;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.6rem;
+    }
+
+    .post-author {
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+
+    .post-text {
+      font-size: 1.5rem;
+      line-height: 1.4;
+      margin-bottom: 1.2rem;
+    }
+
+    .post-actions {
+      border-top: 0.1rem solid #eee;
+      padding-top: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .btn-like {
+      background: none;
+      border: none;
+      color: #007A33;
+      font-weight: bold;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* LISTA DE AMIGOS */
+    .friend-item {
+      background-color: #ffffff;
+      padding: 1.4rem 1.6rem;
+      border-bottom: 0.1rem solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .friend-info {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .chat-badge {
+      background-color: #007A33;
+      color: #FFCE00;
+      padding: 0.5rem 1.2rem;
+      border-radius: 1.5rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    /* TELA DE CHAT */
+    #chat-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1.2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      background-color: #e5ddd5;
+    }
+
+    .msg-bubble {
+      max-width: 75%;
+      padding: 1rem 1.4rem;
+      border-radius: 1.4rem;
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+
+    .msg-me {
+      background-color: #dcf8c6;
+      align-self: flex-end;
+      border-bottom-right-radius: 0.2rem;
+    }
+
+    .msg-them {
+      background-color: #ffffff;
+      align-self: flex-start;
+      border-bottom-left-radius: 0.2rem;
+    }
+
+    /* BARRA DE NAVEGAÇÃO INFERIOR */
+    .bottom-nav {
+      display: flex;
+      background-color: #ffffff;
+      border-top: 0.1rem solid #ddd;
+      height: 5.8rem;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #65676b;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .nav-item.active {
+      color: #007A33;
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-size: 2rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- 1. TELA DE LOGIN / CADASTRO -->
+  <div id="auth-screen">
+    <h1>STP CHAT</h1>
+    <p class="subtitle">São Tomé e Príncipe conectado</p>
+
+    <input type="text" id="auth-name" class="input-field hidden" placeholder="Seu nome completo">
+    <input type="email" id="auth-email" class="input-field" placeholder="Email">
+    <input type="password" id="auth-pass" class="input-field" placeholder="Senha">
+
+    <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()">ENTRAR</button>
+    <button class="btn-link" id="auth-toggle-btn" onclick="toggleAuthMode()">Não tenho conta - Cadastrar</button>
+  </div>
+
+  <!-- 2. TELA PRINCIPAL DO APP -->
+  <div id="main-screen" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+    <div class="header">
+      <h2>STP CHAT</h2>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+
+    <!-- ABA INÍCIO (FEED) -->
+    <div id="tab-feed" class="content">
+      <div class="post-box">
+        <input type="text" id="post-input" placeholder="O que está a acontecer em São Tomé?">
+        <button class="btn-send" onclick="publishPost()">➤</button>
+      </div>
+      <div id="posts-list"></div>
+    </div>
+
+    <!-- ABA MEUS AMIGOS -->
+    <div id="tab-friends" class="content hidden">
+      <div id="friends-list"></div>
+    </div>
+
+    <!-- ABA PERFIL -->
+    <div id="tab-profile" class="content hidden" style="padding: 2rem; text-align: center;">
+      <div class="avatar" id="profile-avatar" style="width: 8rem; height: 8rem; font-size: 3.2rem; margin: 0 auto 1.5rem;">S</div>
+      <h3 id="profile-name" style="font-size: 2.2rem; margin-bottom: 0.5rem;">Nome do Utilizador</h3>
+      <p id="profile-email" style="color: #666; font-size: 1.4rem; margin-bottom: 2rem;">email@stp.st</p>
+      <div style="background: #fff; padding: 1.5rem; border-radius: 1.2rem; text-align: left;">
+        <p style="font-weight: bold; margin-bottom: 0.5rem;">Sobre mim:</p>
+        <p style="color: #444;">Conectado no STP CHAT direto de São Tomé e Príncipe 🇸🇹</p>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('feed', this)">
+        <span class="nav-icon">🏠</span>
+        <span>Início</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('friends', this)">
+        <span class="nav-icon">👥</span>
+        <span>Amigos</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('profile', this)">
+        <span class="nav-icon">👤</span>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. TELA DE CHAT (SOBREPOSIÇÃO) -->
+  <div id="chat-overlay" class="hidden">
+    <div class="header">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button onclick="closeChat()" style="background:none; border:none; color:#FFCE00; font-size:2.2rem; cursor:pointer;">←</button>
+        <h2 id="chat-friend-name">Amigo</h2>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="post-box">
+      <input type="text" id="chat-input" placeholder="Escreve uma mensagem..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="btn-send" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // DADOS INICIAIS E ESTADO (SALVOS NO LOCALSTORAGE DO NAVEGADOR)
